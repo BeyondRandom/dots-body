@@ -8,6 +8,22 @@ The paper calls the learning loop **Recursive Workflow Improvement (RWI)**. A pe
 
 [Download for Windows](https://github.com/BeyondRandom/dots-body/releases/latest) · [Experiment gallery](gallery/README.md) · [Changelog](projects/dots-screen/CHANGELOG.md)
 
+## What the agents made
+
+| Starry Night in Microsoft Paint | Final Terra Pearl Girl study |
+| --- | --- |
+| [![The finished Starry Night study in Paint](gallery/figures/11-starry-night-title-16x9.png)](gallery/figures/06-starry-night-progression.png) | [![Terra's final Girl with a Pearl Earring study in Paint](gallery/figures/12-vermeer-final-gallery-16x9.png)](gallery/figures/04-vermeer-terra-comparison.png) |
+
+[![Four views of the mounting plate built by Luna in Autodesk Inventor 2015](gallery/figures/14-inventor-finished-part-four-views.png)](gallery/cad/README.md)
+
+[Explore the Inventor stages and download the CAD files](gallery/cad/README.md)
+
+### When the agent is using your computer
+
+![Dots is using your computer banner, orange edge glow, and active cursor on a plain test background](gallery/figures/15-dots-body-hands-activity-overlay.png)
+
+The Hands activity indicator uses a soft orange border and a top banner. This is the app’s overlay rendered on a test background. Press **Esc** to cancel active input.
+
 ## Install on Windows
 
 1. Download **DotsBody-Setup.exe** from [Releases](https://github.com/BeyondRandom/dots-body/releases/latest). Run it as the Windows user who runs Codex. Setup installs per user on 64-bit Windows.
@@ -71,4 +87,4 @@ Installers and the checksum manifest land in `dist/`. Use `-BodyOnly` to build w
 
 ## Experiment gallery
 
-The [gallery](gallery/README.md) contains the saved Paint works and cropped progress figures from the Recursive Workflow Improvement experiments, including the Starry Night progression, the postcard and badge runs, and the Luna and Terra Vermeer comparisons.
+The [gallery](gallery/README.md) contains the saved Paint works and cropped progress figures from the Recursive Workflow Improvement experiments, including the Starry Night progression, the postcard and badge runs, and the Luna and Terra Vermeer comparisons. It also includes the [three Inventor stages](gallery/cad/README.md) as editable IPT files and portable STEP exports.

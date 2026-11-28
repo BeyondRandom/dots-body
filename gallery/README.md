@@ -1,6 +1,6 @@
-# Paint experiments
+# Experiment gallery
 
-These are the saved Microsoft Paint outputs made by the workers and figures assembled from those outputs and captured canvas views.
+These are the saved Microsoft Paint outputs made by the workers and figures assembled from those outputs and captured canvas views. The [Inventor study](cad/README.md) includes editable CAD files from three stages.
 
 ## Early studies
 
@@ -32,3 +32,9 @@ Model and routing labels describe the requested settings where worker telemetry 
 [Luna equal-window pairs](figures/08-vermeer-luna-equal-time-comparisons.png) · [Terra side-by-side](figures/04-vermeer-terra-comparison.png) · [Pinned-reference example](figures/09-vermeer-pinned-reference-example.png)
 
 The final two studies both used a one-hour painting window and a pinned reference. The Director run added five visual reviews and captured the brush-fill procedure the worker created during that session. The pinned-reference figure reconstructs a check-in using a crop of the captured canvas and the study reference. Reference painting by Johannes Vermeer, Mauritshuis, The Hague. [Reference image source](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg)
+
+## Inventor study
+
+[![Four views of the mounting plate built by Luna](figures/14-inventor-finished-part-four-views.png)](cad/README.md)
+
+[View the three stages and download the Inventor and STEP files](cad/README.md)
