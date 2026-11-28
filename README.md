@@ -1,6 +1,10 @@
 # Dots Body
 
-Dots Body is a Windows harness for local desktop vision, guarded keyboard and mouse actions, and reusable application recipes. It gives an agent a way to inspect an application, execute a chain, and review what changed. The optional Dots Net companion adds an owned Chromium browser.
+Dots Body lets an agent use Windows applications through the same screen, keyboard, and mouse controls a person uses. The agent can inspect a desktop capture, run a sequence of actions, and review the resulting image against a pinned reference. That makes it possible to work with applications such as Microsoft Paint or older CAD software through their existing interfaces. The optional Dots Net companion gives the agent structured access to page controls in a Chromium browser. A separate read-only Director view lets an orchestrating agent check progress while the worker continues.
+
+The paper calls the learning loop **Recursive Workflow Improvement (RWI)**. A person or supervising agent spots a recurring operation, the worker saves and tests it as a tagged recipe, and a later worker can find, reuse, or revise it. The procedures improve while the model weights stay fixed. The experiments trace that process from early Paint studies and travel badges to timed Luna and Terra portraits. In the final Terra hour, a human correction became a tagged brush-fill recipe in 85 seconds, and three invocations exposed where it still needed work.
+
+**[Read the full paper: Recursive Workflow Improvement — Digital Apprenticeship for Desktop Agents](https://www.hexagonflux.com/blog/rwi)**
 
 [Download for Windows](https://github.com/BeyondRandom/dots-body/releases/latest) · [Experiment gallery](gallery/README.md) · [Changelog](projects/dots-screen/CHANGELOG.md)
 
