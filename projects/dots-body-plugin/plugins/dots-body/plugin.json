@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dots-body",
+  "version": "0.1.24",
+  "description": "Use the installed Dots Body app through a local helper: desktop vision, guarded Hands and owned browser automation. Requires connected Windows execution and a local image viewer.",
+  "author": { "name": "Dots Helpers" },
+  "keywords": ["desktop", "vision", "browser", "automation"],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Dots Body",
+        "shortDescription": "Local vision, Hands and browser automation",
+        "longDescription": "A skill and local helper for the installed Dots Body app. Keeps the existing dots-body MCP independent. No account tunnel or second MCP registration. Dot discovery and local image rendering depend on the connected execution environment.",
+        "developerName": "Dots Helpers",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write", "Interactive"],
+        "brandColor": "#F6A63C",
+        "composerIcon": "./assets/dots-body.png",
+        "logo": "./assets/dots-body.png",
+        "defaultPrompt": ["Use Dots Body to inspect my desktop.", "Use Dots Body's owned browser for this task."]
+      }
+    }
+  }
+}

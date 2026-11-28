@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dots Body"
+  short_description: "Use local vision, Hands and owned browser tools"
+  default_prompt: "Use $dots-body to inspect my desktop through the installed local app."

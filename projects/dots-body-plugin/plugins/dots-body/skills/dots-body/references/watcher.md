@@ -1,0 +1,26 @@
+# Passive automation opportunity watcher
+
+The watcher is task-independent: desktop apps and Dots Net use the existing agent-only activity archive. It does not observe physical input, read additional screenshots, call a model, create functions, or run macros. Automatic scans default to a 30-second interval and a six-hour lookback. An idle check skips analysis when the archive and its lookback coverage are unchanged. It starts with the Body app, independent of Hands/capture/Net activation. Current cached pending counts and ready review requests appear in screen_status and body_flow run snapshots.
+
+At a natural checkpoint or between iterations:
+1. Call body_watcher list. Follow next verbatim; no need to scan before every action.
+2. Inspect candidate examples through their body_activity details requests. Examine available images and live state when needed. Establish whether the repeated operations share a purpose and whether outcomes were correct.
+3. For direct_sequence, consider a parameterized function that includes repeated setup. For composition_gap, consider an outer function that calls the existing functions plus any recurring direct preparation. Read existing contracts and library definitions before duplicating work. Also consider whether a verified keyboard shortcut, navigation sequence or semantic browser action can replace a longer interaction route; mix methods according to observed state rather than enforcing an input hierarchy. Compare actual completion and recovery costs before calling a route better.
+4. Test a useful new composition with different parameters, verify outcomes, save its revision and update the environment map. Resolve the candidate using exact function_name/revision only after testing. Resolve is your recorded review claim; the watcher cannot certify the improvement.
+5. Dismiss unrelated, intentional, already-covered or unhelpful repetitions with a short note. A single click wrapper is often not worth adding. Necessary observation and application waits are not inherently wasteful. Do not remove verification to improve a dispatch count.
+
+API: body_watcher action=status/list/scan/configure/dismiss/resolve.
+- status and list return cached data without activating capture, input or browser. list: offset and limit1..40, public next.
+- scan performs one bounded analysis immediately, even if automatic watching is disabled. It does not execute any underlying actions.
+- configure persists enabled (boolean), interval_seconds30..300, lookback_seconds60..86400, min_repetitions2..10. All proposed setting values validate before applying. Check status for errors and partial coverage.
+- dismiss: id and optional note. resolve: id, function_name, revision>=1 and optional note. The linked function revision must exist. Review suppresses that exact pattern for7days; new patterns can still appear.
+
+Detection compares ordered2..6-unit motifs, with at least3 non-overlapping occurrences by default. It groups within observed source/surface context and activity session and breaks at failed/uncertain/in-progress actions, controls, focus, waits or gaps over60seconds. Sequence children do not count again; contiguous records inside the same saved function invocation collapse to one call. Existing function internals or a stream containing only the same repeated primitive are not suggested. Repeated combinations of distinct functions, or functions plus direct steps, can be composition opportunities. Existing logs may lack reliable app identity; context and target intent must be reviewed.
+
+same_recorded_geometry preserves logged desktop coordinate/chord differences. Text content is never compared or copied. similar_action_shape abstracts coordinates; browser references are ephemeral and browser suggestions always use this weaker match. Similar shapes can represent unrelated tasks, so no candidate grants replay permission or constitutes executable code. Some overlapping candidates are suppressed; this is a heuristic, not complete coverage analysis. Current steps/IDs let you locate evidence, not blindly replay it.
+
+occurrences count non-overlapping matches for that candidate. observed_input_ms sums recorded input execution durations, excluding thinking/network gaps between actions; it is not time that will necessarily be saved. potential_dispatch_reduction is an arithmetic upper-bound hint ((steps−1)×occurrences), not a measured speedup. Different candidates may overlap; do not sum their totals. Benchmark task execution separately from function-development time.
+
+Bounds are 10,000 recent records, 16 MiB of input logs, and 1,024 archive chunks per scan. Retention or scan bounds can omit older activity. `partial_coverage` reports truncation or read errors. Read-only queries are not input records and cannot themselves trigger candidates.
+
+Only40candidates and128review decisions are retained; decisions expire after7days. Watcher settings/cache/reviews together occupy at most1MiB under the activity root's watcher.json, outside install folders. They survive upgrades without growing an unbounded new journal. This is separate from the existing activity quotas; no images are duplicated. Saved functions/maps remain in the non-evicting library. The UI under Automations → Automation opportunities is a read-only inspector plus a manual analysis refresh.

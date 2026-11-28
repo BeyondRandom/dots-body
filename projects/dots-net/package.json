@@ -1,0 +1,1 @@
+﻿{"name":"dots-net","version":"0.17.0","private":true,"description":"Owned browser for Dots Body","main":"src/main.js","scripts":{"start":"electron .","test":"node --test test/*.test.js","acceptance":"electron test/acceptance.cjs"},"devDependencies":{"electron":"44.5.1"}}

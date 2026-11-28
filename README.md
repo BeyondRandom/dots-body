@@ -1,0 +1,70 @@
+# Dots Body
+
+Dots Body is a Windows harness for local desktop vision, guarded keyboard and mouse actions, and reusable application recipes. It gives an agent a way to inspect an application, execute a chain, and review what changed. The optional Dots Net companion adds an owned Chromium browser.
+
+[Download for Windows](https://github.com/BeyondRandom/dots-body/releases/latest) · [Experiment gallery](gallery/README.md) · [Changelog](projects/dots-screen/CHANGELOG.md)
+
+## Install on Windows
+
+1. Download **DotsBody-Setup.exe** from [Releases](https://github.com/BeyondRandom/dots-body/releases/latest). Run it as the Windows user who runs Codex. Setup installs per user on 64-bit Windows.
+2. Keep the Codex MCP and skill options selected if you use Codex. Setup can also add a desktop shortcut or start screen capture at sign-in. Both are optional.
+3. Open **Dots Body** from Start. Add **DotsNet-Setup.exe** from the same release if you want to use the Browser tab. Dots Body opens the companion on demand.
+
+The release includes SHA-256 checksums. The setup executables are unsigned, so Windows may display a publisher warning. Compare the download with the release checksum before running it.
+
+### Unattended installation
+
+Clone the repository and run this in PowerShell on the target Windows PC, under the user who will run Codex:
+
+~~~powershell
+git clone https://github.com/BeyondRandom/dots-body.git
+Set-Location dots-body
+.\install-windows.ps1 -Version v0.45.15
+~~~
+
+The script downloads the selected release, checks each requested installer against its SHA-256 manifest, and runs setup silently. Omit `-Version` for the latest release. Add `-IncludeBrowser` for Dots Net, `-SkipCodexRegistration` to install only the application, or `-StartAtSignIn` to opt into sign-in capture. For an offline install, download the installer files and `SHA256SUMS.txt` into one directory and pass `-InstallerDirectory` instead of `-Version`. Open Dots Body when you are ready to use it.
+
+## Connect Codex
+
+Open Dots Body and review **Settings > Allow agent access**. Focus and input have their own switches. After setup, refresh your MCP servers or restart Codex, then open a **new local chat on this Windows PC**. Try:
+
+> Use Dots Body. Call screen_status and tell me whether Vision is running and Hands is armed. Then use body_recipes to find Microsoft Paint recipes for filling a closed region.
+
+The installer registers the MCP endpoint and local skill separately. Check **Settings > MCP servers** in Codex if the tools are missing. Some client versions put MCPs under **Settings > Plugins**. On the CLI you can inspect or add the local STDIO server:
+
+~~~powershell
+$body = Join-Path $env:USERPROFILE 'Applications/DotsScreen'
+codex mcp get dots-body --json
+codex mcp add dots-body -- (Join-Path $body 'DotsScreen.Mcp.exe')
+~~~
+
+Run the `add` command if the entry is missing. For a custom install directory, substitute its path. The server takes no arguments, and a local connection needs no API key or public network endpoint. [OpenAI MCP configuration guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+### Troubleshoot
+
+| Symptom | What to check |
+| --- | --- |
+| Codex cannot find the tools | Restart or refresh Codex and start a new local chat. Check `connector-status.json` beside the executable. If Codex was installed after Dots Body, rerun setup or run `DotsScreen.SetupTools.exe register` from the app folder. |
+| Tools work but the skill is missing | Check `plugin/plugin-status.json` in the app folder. Run `DotsScreen.SetupTools.exe plugin-register` to retry with the Codex CLI. If your connected Windows session does not discover the skill automatically, point it to `plugin/plugins/dots-body/skills/dots-body/SKILL.md`. |
+| Vision has no current image | Start Vision from Dots Body. Verify agent access, the selected display, and an unlocked Windows desktop. |
+| Hands will not act | Confirm the focus and input permissions and the current target window. Fetch a fresh frame before retrying. Use physical Escape, Ctrl+Alt+F12, or **Stop Hands** to cancel active desktop input. |
+| Browser is unavailable | Install the optional Dots Net setup from the same release and open the Browser tab in Dots Body. |
+| A hosted cloud chat cannot see the PC | Local STDIO belongs to the Windows machine that launched it. Use a supported connected Windows execution route with owner approval. |
+
+## Build and test
+
+Build on 64-bit Windows with the .NET Framework C# compiler, a Windows 10 or 11 SDK containing Windows.winmd, Node.js 24 with npm, and Inno Setup 7. The Dots Net build downloads the pinned Electron runtime and retains its upstream notices.
+
+~~~powershell
+.\scripts\build-release.ps1
+.\projects\dots-screen\tests\check-chaining.ps1
+npm --prefix projects/dots-net test
+~~~
+
+Installers and the checksum manifest land in `dist/`. Use `-BodyOnly` to build without the Electron browser, or `-InnoCompiler` to specify the Inno Setup compiler location.
+
+[Desktop app source](projects/dots-screen) · [Browser source](projects/dots-net) · [Codex skill source](projects/dots-body-plugin)
+
+## Experiment gallery
+
+The [gallery](gallery/README.md) contains the saved Paint works and cropped progress figures from the Recursive Workflow Improvement experiments, including the Starry Night progression, the postcard and badge runs, and the Luna and Terra Vermeer comparisons.

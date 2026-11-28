@@ -1,0 +1,916 @@
+[
+  {
+    "revision": 1,
+    "note": "Windows Run launches Paint by its executable name. Inspect the window Windows brought forward before choosing or editing a document.",
+    "definition": {
+      "name": "recipes.native_system.launch_paint",
+      "search_tags": ["open paint", "start paint", "launch mspaint", "windows run", "open drawing app"],
+      "description": "Open Microsoft Paint from the Windows desktop and inspect the resulting window.",
+      "category": {"program_type":"native_system","program":"Windows","activity":"App launch"},
+      "contract": {
+        "purpose": "Reuse a Windows shell launch without screen coordinates.",
+        "preconditions": ["Inspect the ordinary interactive Windows desktop and finish any pending dialog or menu first."],
+        "verification": ["Confirm Paint is foreground and inspect which document is open."],
+        "recovery": ["If the Run dialog or Paint does not become foreground, inspect the returned frame before retrying."]
+      },
+      "steps": [
+        {"action":"keyboard","arguments":{"action":"key","chord":"Win+R"}},
+        {"action":"wait_until","condition":{"kind":"foreground_changed"},"timeout":4,"unit":"s","poll_ms":100},
+        {"action":"wait_until","condition":{"kind":"foreground_process","query":"explorer"},"timeout":4,"unit":"s","poll_ms":100},
+        {"action":"keyboard","arguments":{"action":"text","text":"mspaint.exe"}},
+        {"action":"wait_until","condition":{"kind":"foreground_process","query":"explorer"},"timeout":2,"unit":"s","poll_ms":100},
+        {"action":"keyboard","arguments":{"action":"key","chord":"Enter"}},
+        {"action":"wait_until","condition":{"kind":"foreground_process","query":"mspaint"},"timeout":8,"unit":"s","poll_ms":100},
+        {"action":"checkpoint","settle":true,"message":"Inspect the foreground Paint window once its controls are visible."}
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Generalizes the exact-window focus used in the guided Vermeer qualification.",
+    "definition": {
+      "name": "recipes.native_system.focus_window",
+      "search_tags": ["focus window", "switch to app", "bring window to front", "activate foreground window", "restore window"],
+      "description": "Bring an exact Windows window forward and inspect the result.",
+      "category": {"program_type":"native_system","program":"Windows","activity":"Window navigation"},
+      "parameters": {"window_id":{"type":"string","required":true}},
+      "contract": {"purpose":"Focus an exact window without using its screen position.","preconditions":["Supply the exact current window_id returned by hands_windows."],"verification":["Inspect the attached post-focus image."]},
+      "steps": [
+        {"action":"focus","window_id":{"$param":"window_id"}},
+        {"action":"checkpoint","message":"Inspect the focused window."}
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from the slot-selection portion of vermeer.set_slot_hex_verified_20261127 revision 1, used six times in the guided run. This version waits for an observable dialog state before entering colors.",
+    "definition": {
+      "name": "recipes.paint.open_color_editor",
+      "search_tags": ["edit colors", "open paint color picker", "open colour picker", "custom colour dialog", "select palette slot"],
+      "description": "Select a Paint color slot and open Edit Colors from the inspected toolbar.",
+      "category": {"program_type":"desktop_app","program":"Microsoft Paint","activity":"Color"},
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "window_id":{"type":"string","required":true},
+        "slot_x":{"type":"integer","required":true},"slot_y":{"type":"integer","required":true},
+        "editor_x":{"type":"integer","required":true},"editor_y":{"type":"integer","required":true}
+      },
+      "contract": {
+        "purpose": "Prepare the selected Paint color slot for color entry.",
+        "preconditions": ["Use view_id and coordinates from the same inspected Paint toolbar image. The color slot and Edit Colors button are both visible."],
+        "verification": ["Inspect the settled frame for Edit Colors and map its visible controls directly in that image."]
+      },
+      "steps": [
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"slot_x"},"y":{"$param":"slot_y"}}},
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"editor_x"},"y":{"$param":"editor_y"}}},
+        {"action":"checkpoint","settle":true,"message":"Inspect the open Edit Colors dialog."}
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from qa.vermeer.hex_add_swatch_20261127 revision 1, invoked 28 times in the guided run. View coordinates replace manual desktop conversion.",
+    "definition": {
+      "name": "recipes.paint.add_hex_swatch",
+      "search_tags": ["set hex color", "custom colour", "add palette swatch", "enter rgb hex code", "paint custom color"],
+      "description": "Set a six-digit HEX color in the open Paint color editor, add it as a custom swatch, and confirm.",
+      "category": {"program_type":"desktop_app","program":"Microsoft Paint","activity":"Color"},
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "window_id":{"type":"string","required":true},
+        "hex":{"type":"string","required":true},
+        "hex_x":{"type":"integer","required":true},"hex_y":{"type":"integer","required":true},
+        "add_x":{"type":"integer","required":true},"add_y":{"type":"integer","required":true},
+        "okay_x":{"type":"integer","required":true},"okay_y":{"type":"integer","required":true}
+      },
+      "contract": {
+        "purpose": "Apply a reusable Paint custom color in one local chain.",
+        "preconditions": ["Use the exact current foreground window ID that owns the visible Edit Colors controls.", "Supply six hexadecimal digits and click anchors measured on the image that supplied view_id."],
+        "verification": ["Inspect the settled end image for the closed editor and the expected custom swatch."],
+        "recovery": ["Inspect the current editor and submitted steps before retrying a partial entry."]
+      },
+      "steps": [
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"hex_x"},"y":{"$param":"hex_y"}}},
+        {"action":"keyboard","window_id":{"$param":"window_id"},"arguments":{"action":"key","chord":"Ctrl+A"}},
+        {"action":"keyboard","window_id":{"$param":"window_id"},"arguments":{"action":"text","text":{"$param":"hex"}}},
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"add_x"},"y":{"$param":"add_y"}}},
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"okay_x"},"y":{"$param":"okay_y"}}},
+        {"action":"checkpoint","settle":true,"message":"Verify the applied color and custom swatch."}
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.bucket_fill_observed_20261127 revision 2. Reused in the guided Terra run. Check the affected region for leakage.",
+    "definition": {
+      "name": "recipes.paint.bucket_fill",
+      "description": "Select Paint Fill and flood a current observed connected canvas region with current Color1",
+      "search_tags": [
+        "paint bucket fill",
+        "flood color region",
+        "fill current canvas",
+        "large color ground",
+        "bucket fill",
+        "select flood fill tool",
+        "fill background",
+        "bucket tool",
+        "flood fill",
+        "color inside outline"
+      ],
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "window_id": {
+          "type": "string",
+          "required": true
+        },
+        "tool_x": {
+          "type": "integer",
+          "required": true
+        },
+        "tool_y": {
+          "type": "integer",
+          "required": true
+        },
+        "fill_x": {
+          "type": "integer",
+          "required": true
+        },
+        "fill_y": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Apply a selected flat tone to a connected canvas area",
+        "preconditions": [
+          "Exact task-owned Paint window visible and current view supplied",
+          "Color1 visibly selected and desired tone verified",
+          "Fill target is a connected task-owned canvas region"
+        ],
+        "postconditions": [
+          "Clicked region is filled with Color1"
+        ],
+        "verification": [
+          "Inspect actual canvas pixels in the final checkpoint"
+        ],
+        "recovery": [
+          "If fill does not occur, inspect selected tool, color and boundary continuity before retrying"
+        ],
+        "assumptions": [
+          "All coordinates are remeasured in current view pixels",
+          "No file save or paint export occurs"
+        ]
+      },
+      "steps": [
+        {
+          "action": "pointer",
+          "window_id": {
+            "$param": "window_id"
+          },
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "tool_x"
+            },
+            "y": {
+              "$param": "tool_y"
+            }
+          }
+        },
+        {
+          "action": "pointer",
+          "window_id": {
+            "$param": "window_id"
+          },
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "fill_x"
+            },
+            "y": {
+              "$param": "fill_y"
+            }
+          }
+        }
+      ],
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "Fill"
+      }
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_hex_view_20261127 revision 1. Terra visually verified the resulting #D0B9AB swatch. This combined route assumes an in-window editor with already verified anchors.",
+    "definition": {
+      "name": "recipes.paint.apply_hex_in_window",
+      "description": "Open Paint Edit Colors, enter and retain a HEX swatch, and confirm, using freshly observed view coordinates.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "Color"
+      },
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "slot_x": {
+          "type": "integer",
+          "required": true
+        },
+        "slot_y": {
+          "type": "integer",
+          "required": true
+        },
+        "edit_x": {
+          "type": "integer",
+          "required": true
+        },
+        "edit_y": {
+          "type": "integer",
+          "required": true
+        },
+        "hex": {
+          "type": "string",
+          "required": true
+        },
+        "field_x": {
+          "type": "integer",
+          "required": true
+        },
+        "field_y": {
+          "type": "integer",
+          "required": true
+        },
+        "add_x": {
+          "type": "integer",
+          "required": true
+        },
+        "add_y": {
+          "type": "integer",
+          "required": true
+        },
+        "ok_x": {
+          "type": "integer",
+          "required": true
+        },
+        "ok_y": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Apply a known Paint color in one observed chain.",
+        "preconditions": [
+          "Paint toolbar and stable Edit Colors layout are inspected; supplied anchors share the same view geometry.",
+          "No popup or obstruction is present."
+        ],
+        "verification": [
+          "Inspect the final selected color and swatch."
+        ],
+        "recovery": [
+          "Inspect actual dialog and action history before resuming or correcting partial input."
+        ]
+      },
+      "steps": [
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "slot_x"
+            },
+            "y": {
+              "$param": "slot_y"
+            }
+          }
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "edit_x"
+            },
+            "y": {
+              "$param": "edit_y"
+            }
+          }
+        },
+        {
+          "action": "wait",
+          "duration": 250,
+          "unit": "ms"
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "field_x"
+            },
+            "y": {
+              "$param": "field_y"
+            }
+          }
+        },
+        {
+          "action": "keyboard",
+          "arguments": {
+            "action": "key",
+            "chord": "Ctrl+A"
+          }
+        },
+        {
+          "action": "keyboard",
+          "arguments": {
+            "action": "text",
+            "text": {
+              "$param": "hex"
+            }
+          }
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "add_x"
+            },
+            "y": {
+              "$param": "add_y"
+            }
+          }
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "ok_x"
+            },
+            "y": {
+              "$param": "ok_y"
+            }
+          }
+        },
+        {
+          "action": "checkpoint",
+          "settle": true
+        }
+      ],
+      "search_tags": [
+        "hex color",
+        "edit colors",
+        "select custom swatch",
+        "apply hex swatch"
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_width_view_20261127 revision 1. Terra visually verified Home plus ten Up presses selected 11 px.",
+    "definition": {
+      "name": "recipes.paint.set_brush_width",
+      "description": "Focus Paint brush-width slider, set Home then a bounded number of Up increments, and inspect the resulting control.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "Brush settings"
+      },
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "x": {
+          "type": "integer",
+          "required": true
+        },
+        "y": {
+          "type": "integer",
+          "required": true
+        },
+        "increments": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99,
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Set brush width from a fresh slider anchor.",
+        "preconditions": [
+          "Paint foreground with width slider visible, no popup; x/y from the current view.",
+          "Use 1–99 increments. For minimum width only, focus the slider and use Home."
+        ],
+        "verification": [
+          "Inspect slider position and a task-owned sample before relying on width."
+        ],
+        "recovery": [
+          "Inspect state and submitted steps before correction."
+        ]
+      },
+      "steps": [
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "x"
+            },
+            "y": {
+              "$param": "y"
+            }
+          }
+        },
+        {
+          "action": "keyboard",
+          "arguments": {
+            "action": "key",
+            "chord": "Home"
+          }
+        },
+        {
+          "action": "repeat",
+          "count": {
+            "$param": "increments"
+          },
+          "steps": [
+            {
+              "action": "keyboard",
+              "arguments": {
+                "action": "key",
+                "chord": "Up"
+              }
+            }
+          ]
+        },
+        {
+          "action": "checkpoint",
+          "settle": true
+        }
+      ],
+      "search_tags": [
+        "brush width",
+        "stroke thickness",
+        "width slider"
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_brush_menu_view_20261127 revision 1. Exercised on the Terra canvas. Verify the selected brush icon or a sample stroke.",
+    "definition": {
+      "name": "recipes.paint.select_brush",
+      "description": "Open the Paint brush selector and choose an observed brush row.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "Brush settings"
+      },
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "menu_x": {
+          "type": "integer",
+          "required": true
+        },
+        "menu_y": {
+          "type": "integer",
+          "required": true
+        },
+        "row_x": {
+          "type": "integer",
+          "required": true
+        },
+        "row_y": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Select a brush using current observed menu geometry.",
+        "preconditions": [
+          "Paint toolbar and desired brush row have been inspected at current layout."
+        ],
+        "verification": [
+          "Inspect the selected brush icon and test a task-owned stroke."
+        ],
+        "recovery": [
+          "Inspect any open menu and completed steps before correcting."
+        ]
+      },
+      "steps": [
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "menu_x"
+            },
+            "y": {
+              "$param": "menu_y"
+            }
+          }
+        },
+        {
+          "action": "wait",
+          "duration": 150,
+          "unit": "ms"
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "row_x"
+            },
+            "y": {
+              "$param": "row_y"
+            }
+          }
+        },
+        {
+          "action": "checkpoint",
+          "settle": true
+        }
+      ],
+      "search_tags": [
+        "brush gallery",
+        "brush selector",
+        "choose brush style"
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_zoom_menu_view_20261127 revision 1. The observed menu recovered from a failed numeric zoom entry in the Terra run.",
+    "definition": {
+      "name": "recipes.paint.select_zoom_menu",
+      "description": "Open Paint zoom menu and select a caller-observed percentage option.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "View"
+      },
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "menu_x": {
+          "type": "integer",
+          "required": true
+        },
+        "menu_y": {
+          "type": "integer",
+          "required": true
+        },
+        "option_x": {
+          "type": "integer",
+          "required": true
+        },
+        "option_y": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Select an observed percentage without fragile numeric text entry.",
+        "preconditions": [
+          "Paint zoom control and menu layout are inspected at the current window geometry."
+        ],
+        "verification": [
+          "Inspect the resulting displayed percentage and remap canvas geometry."
+        ],
+        "recovery": [
+          "Inspect any open menu and action history before correcting partial input."
+        ]
+      },
+      "steps": [
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "menu_x"
+            },
+            "y": {
+              "$param": "menu_y"
+            }
+          }
+        },
+        {
+          "action": "wait",
+          "duration": 150,
+          "unit": "ms"
+        },
+        {
+          "action": "pointer",
+          "arguments": {
+            "action": "click",
+            "x": {
+              "$param": "option_x"
+            },
+            "y": {
+              "$param": "option_y"
+            }
+          }
+        },
+        {
+          "action": "checkpoint",
+          "settle": true
+        }
+      ],
+      "search_tags": [
+        "canvas zoom",
+        "zoom menu",
+        "select zoom percentage",
+        "fit canvas"
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_scroll_view_20261127 revision 1. Exercised during the Terra canvas zoom workflow.",
+    "definition": {
+      "name": "recipes.paint.pan_with_scrollbar",
+      "description": "Drag an observed Paint scrollbar thumb along caller-supplied view-pixel points and inspect the resulting viewport.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "View"
+      },
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "points": {
+          "type": "array",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Pan a zoomed Paint canvas with its visible scrollbar.",
+        "preconditions": [
+          "Scrollbar thumb and track are visible and points come from current inspected geometry."
+        ],
+        "verification": [
+          "Inspect the new viewport and remap all drawing coordinates."
+        ],
+        "recovery": [
+          "Inspect current thumb position before a corrective drag."
+        ]
+      },
+      "steps": [
+        {
+          "action": "sequence",
+          "steps": [
+            {
+              "action": "stroke",
+              "duration_ms": 700,
+              "points": {
+                "$param": "points"
+              }
+            }
+          ]
+        },
+        {
+          "action": "checkpoint",
+          "settle": true
+        }
+      ],
+      "search_tags": [
+        "scrollbar drag",
+        "pan canvas",
+        "move viewport",
+        "scroll thumb"
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Adapted from vermeer.paint_closed_contour_fill_20261127 revision 1. Terra confirmed a filled garment fold after inspecting the contour; later used on garment and collar regions.",
+    "definition": {
+      "name": "recipes.paint.closed_contour_fill",
+      "description": "Draw a caller-supplied overlapped closed contour, pause for visual closure review, set fill HEX, pause to verify color, and fill the interior with the retained bucket recipe.",
+      "category": {
+        "program_type": "desktop_app",
+        "program": "Microsoft Paint",
+        "activity": "Fill"
+      },
+      "search_tags": [
+        "closed contour fill",
+        "paint enclosed shape",
+        "outline and bucket",
+        "closed outline",
+        "fill without leakage"
+      ],
+      "coordinate_space": "view_pixels",
+      "parameters": {
+        "points": {
+          "type": "array",
+          "required": true
+        },
+        "duration_ms": {
+          "type": "integer",
+          "required": true
+        },
+        "window_id": {
+          "type": "string",
+          "required": true
+        },
+        "slot_x": {
+          "type": "integer",
+          "required": true
+        },
+        "slot_y": {
+          "type": "integer",
+          "required": true
+        },
+        "edit_x": {
+          "type": "integer",
+          "required": true
+        },
+        "edit_y": {
+          "type": "integer",
+          "required": true
+        },
+        "hex": {
+          "type": "string",
+          "required": true
+        },
+        "field_x": {
+          "type": "integer",
+          "required": true
+        },
+        "field_y": {
+          "type": "integer",
+          "required": true
+        },
+        "add_x": {
+          "type": "integer",
+          "required": true
+        },
+        "add_y": {
+          "type": "integer",
+          "required": true
+        },
+        "ok_x": {
+          "type": "integer",
+          "required": true
+        },
+        "ok_y": {
+          "type": "integer",
+          "required": true
+        },
+        "tool_x": {
+          "type": "integer",
+          "required": true
+        },
+        "tool_y": {
+          "type": "integer",
+          "required": true
+        },
+        "fill_x": {
+          "type": "integer",
+          "required": true
+        },
+        "fill_y": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "contract": {
+        "purpose": "Create a filled enclosed shape on task-owned artwork.",
+        "preconditions": [
+          "Normal brush, appropriate width and opaque contour color selected; supplied path ends overlap its start, and points are mapped from the current view.",
+          "Paint dialog and bucket anchors are current; interior click is safely inside the intended region."
+        ],
+        "verification": [
+          "At first checkpoint inspect the complete contour and closure; repair or cancel if uncertain.",
+          "After color checkpoint verify selected color, then resume with fresh view; inspect final fill and surrounding pixels."
+        ],
+        "recovery": [
+          "If fill escapes, undo only the confirmed fill, inspect the boundary and repair the gap before another fill.",
+          "Never replay an uncertain operation."
+        ]
+      },
+      "steps": [
+        {
+          "action": "sequence",
+          "steps": [
+            {
+              "action": "stroke",
+              "duration_ms": {
+                "$param": "duration_ms"
+              },
+              "points": {
+                "$param": "points"
+              }
+            }
+          ]
+        },
+        {
+          "action": "checkpoint",
+          "settle": true,
+          "message": "Inspect full contour and overlapping closure before continuing."
+        },
+        {
+          "action": "call",
+          "name": "recipes.paint.apply_hex_in_window",
+          "revision": 1,
+          "arguments": {
+            "slot_x": {
+              "$param": "slot_x"
+            },
+            "slot_y": {
+              "$param": "slot_y"
+            },
+            "edit_x": {
+              "$param": "edit_x"
+            },
+            "edit_y": {
+              "$param": "edit_y"
+            },
+            "hex": {
+              "$param": "hex"
+            },
+            "field_x": {
+              "$param": "field_x"
+            },
+            "field_y": {
+              "$param": "field_y"
+            },
+            "add_x": {
+              "$param": "add_x"
+            },
+            "add_y": {
+              "$param": "add_y"
+            },
+            "ok_x": {
+              "$param": "ok_x"
+            },
+            "ok_y": {
+              "$param": "ok_y"
+            }
+          }
+        },
+        {
+          "action": "call",
+          "name": "recipes.paint.bucket_fill",
+          "revision": 1,
+          "arguments": {
+            "window_id": {
+              "$param": "window_id"
+            },
+            "tool_x": {
+              "$param": "tool_x"
+            },
+            "tool_y": {
+              "$param": "tool_y"
+            },
+            "fill_x": {
+              "$param": "fill_x"
+            },
+            "fill_y": {
+              "$param": "fill_y"
+            }
+          }
+        },
+        {
+          "action": "checkpoint",
+          "settle": true,
+          "message": "Inspect the fill and surrounding pixels."
+        }
+      ]
+    }
+  },
+  {
+    "revision": 1,
+    "note": "Experimental fallback adapted from vermeer.paint.brush_color_in_20261128 revision 1. Three logged invocations had no good-chain reviews. Edge overlap and gaps required repair. This packaged variant requires exact window binding.",
+    "definition": {
+      "name": "recipes.paint.brush_color_in",
+      "description": "Experimental brush-fill fallback for Microsoft Paint. Draw a caller-planned inset contour and overlapping interior paths when bucket fill is unsuitable.",
+      "category": {"program_type":"desktop_app","program":"Microsoft Paint","activity":"Brush fill"},
+      "coordinate_space": "view_pixels",
+      "search_tags": ["brush fill", "color in shape", "overlapping strokes", "fill without bucket", "paint contour"],
+      "parameters": {
+        "window_id":{"type":"string","required":true},
+        "brush_x":{"type":"integer","required":true},"brush_y":{"type":"integer","required":true},
+        "color_x":{"type":"integer","required":true},"color_y":{"type":"integer","required":true},
+        "width_x":{"type":"integer","required":true},"width_y":{"type":"integer","required":true},
+        "paths":{"type":"array","required":true}
+      },
+      "contract": {
+        "purpose": "Fill a task-owned shape with a closed boundary stroke and overlapping brush paths supplied by the caller.",
+        "preconditions": [
+          "Use the exact current Paint window and a fresh view showing the canvas, brush choice, color swatch and width slider.",
+          "Validate the brush and its visible diameter at the current zoom. Plan overlaps and leave an inset for the brush footprint and rounded caps. Use a smaller brush near adjacent details.",
+          "Pass bounded stroke steps with x and y points from the same view. Include the contour followed by the interior paths."
+        ],
+        "verification": ["Inspect the settled boundary image for gaps, coverage and overshoot onto neighboring features."],
+        "recovery": ["Use the actual pixels and submitted steps to undo a confirmed bad edit or repair only affected areas."],
+        "assumptions": ["The caller provides current geometry, color and spacing. This procedure does not compute a fill path or certify coverage."]
+      },
+      "steps": [
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"brush_x"},"y":{"$param":"brush_y"}}},
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"color_x"},"y":{"$param":"color_y"}}},
+        {"action":"pointer","window_id":{"$param":"window_id"},"arguments":{"action":"click","x":{"$param":"width_x"},"y":{"$param":"width_y"}}},
+        {"action":"sequence","window_id":{"$param":"window_id"},"steps":{"$param":"paths"}},
+        {"action":"checkpoint","settle":true,"message":"Inspect the filled region and neighboring edges for gaps or overshoot."}
+      ]
+    }
+  }
+]

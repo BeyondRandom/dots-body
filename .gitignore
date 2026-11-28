@@ -1,0 +1,17 @@
+**/dist/
+**/release/
+**/verification/
+**/node_modules/
+**/__pycache__/
+**/.env*
+**/*.exe
+**/*.dll
+**/*.pdb
+**/*.log
+**/*.tmp
+/projects/dots-screen/assets/dots-screen.png
+/projects/dots-screen/assets/dots-screen.ico
+/projects/dots-screen/assets/setup-banner.bmp
+/projects/dots-net/assets/dots-net.png
+/projects/dots-net/assets/dots-net.ico
+/projects/dots-body-plugin/plugins/dots-body/assets/dots-body.png
